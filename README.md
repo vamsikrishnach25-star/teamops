@@ -4,11 +4,29 @@
 
 An internal workflow and reporting dashboard built with the MERN stack, featuring role-based access control (RBAC) across 4 user roles and real-time analytics powered by MongoDB aggregation pipelines.
 
-**Live demo:** _coming soon — backend on Render, frontend on Vercel_
+**Live demo:** [teamops-two.vercel.app](https://teamops-two.vercel.app) (frontend on Vercel) — API on [Render](https://teamops-1lkm.onrender.com/api/health)
+
+> The backend is on Render's free tier, which spins down after inactivity. The first request after a period of idle time can take 30-50 seconds to wake up — that's expected, not a bug.
 
 ## Overview
 
 TeamOps simulates an internal tool used by engineering teams to manage projects, track tasks through a Kanban-style workflow, and view analytics on team workload and completion rates — with strict role-based permissions enforced at both the API and UI layer.
+
+## Screenshots
+
+| Login | Workflow Board | Reports |
+|---|---|---|
+| ![Login](docs/screenshots/LoginPage.png) | ![Workflow board](docs/screenshots/Workflow.png) | ![Reports dashboard](docs/screenshots/Reports.png) |
+
+**Role-based views** — same app, same login flow, different permissions depending on who's signed in:
+
+| Admin | Manager | Contributor | Viewer |
+|---|---|---|---|
+| ![Admin dashboard](docs/screenshots/Admin_DashBoard.png) | ![Manager dashboard](docs/screenshots/Manager_DashBoard.png) | ![Contributor dashboard](docs/screenshots/Contributer_DashBoard.png) | ![Viewer dashboard](docs/screenshots/Viewer_DashBoard.png) |
+
+Admins additionally get the user management view:
+
+![User management](docs/screenshots/Users.png)
 
 ## Features
 

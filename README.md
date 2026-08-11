@@ -1,6 +1,10 @@
 # TeamOps
 
+[![Backend Tests](https://github.com/vamsikrishnach25-star/teamops/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/vamsikrishnach25-star/teamops/actions/workflows/backend-tests.yml)
+
 An internal workflow and reporting dashboard built with the MERN stack, featuring role-based access control (RBAC) across 4 user roles and real-time analytics powered by MongoDB aggregation pipelines.
+
+**Live demo:** _coming soon — backend on Render, frontend on Vercel_
 
 ## Overview
 
@@ -13,14 +17,18 @@ TeamOps simulates an internal tool used by engineering teams to manage projects,
   - Route-level restrictions (middleware gates entire endpoints by role)
   - Resource-level ownership checks (e.g. only project members/creators can view a project)
   - Field-level restrictions (e.g. contributors can only update task *status*, not title/priority)
-- **Workflow Dashboard** — Kanban board with live status updates across 4 task states
+- **Workflow Dashboard** — Kanban board with live status updates across 4 task states, in-app project/task creation, and client-side search + filtering (by project, priority, title)
 - **Reports Dashboard** — analytics on task status breakdown and team workload, computed via MongoDB aggregation pipelines joining Tasks and Users collections
 - **Admin Dashboard** — user management with inline role editing, with safeguards preventing self-demotion/self-deletion
+- **Toast notifications** — consistent success/error feedback across the app instead of one-off inline banners
+- **Hardened API** — Helmet security headers, rate-limited auth endpoints, and a centralized error handler that turns Mongoose/validation errors into clean JSON responses instead of stack traces
+- **Test suite** — Jest + Supertest coverage of every route's RBAC rules (route, resource, and field level), run against mocked models so `npm test` needs no database or network access
 
 ## Tech Stack
 
-**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, bcrypt
+**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, bcrypt, Helmet, express-rate-limit
 **Frontend:** React (Vite), React Router, Tailwind CSS, Recharts, Axios
+**Testing:** Jest, Supertest
 
 ## API Endpoints (19 total)
 
@@ -34,13 +42,31 @@ TeamOps simulates an internal tool used by engineering teams to manage projects,
 
 ## Project Structure
 
+```
+TeamOps/
+├── backend/
+│   ├── app.js              # Express app: middleware, routes, error handlers
+│   ├── server.js            # Mongo connection + HTTP listener
+│   ├── controllers/         # Route handlers (auth, projects, tasks, reports, users)
+│   ├── middleware/           # JWT auth/authorize + centralized error handling
+│   ├── models/               # Mongoose schemas (User, Project, Task)
+│   ├── routes/                # Express routers, wired to RBAC middleware
+│   └── tests/                  # Jest + Supertest suite (mocked models)
+└── frontend/
+    └── src/
+        ├── api/               # Axios wrappers per resource
+        ├── components/        # Layout, Modal, ProtectedRoute, create-project/task modals
+        ├── context/            # Auth + Toast providers
+        └── pages/               # Login, Workflow, Reports, Admin
+```
+
 ## Running Locally
 
 **Backend:**
 ```bash
 cd backend
 npm install
-# create a .env file with MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, PORT
+cp .env.example .env   # then fill in MONGO_URI and JWT_SECRET
 npm run dev
 ```
 
@@ -49,6 +75,12 @@ npm run dev
 cd frontend
 npm install
 npm run dev
+```
+
+**Tests:**
+```bash
+cd backend
+npm test
 ```
 
 ## Roles & Permissions
@@ -60,3 +92,9 @@ npm run dev
 | Update own task status | ✅ | ✅ | ✅ | ❌ |
 | View reports/analytics | ✅ | ✅ | ❌ | ❌ |
 | Manage users/roles | ✅ | ❌ | ❌ | ❌ |
+
+## Security Notes
+
+- Never commit a real `.env` — `backend/.env.example` documents the required variables.
+- Auth endpoints (`/api/auth/*`) are rate-limited to slow down brute-force attempts.
+- All responses go through a centralized error handler, so malformed IDs, validation failures, and duplicate-key errors return clean JSON instead of a raw stack trace.

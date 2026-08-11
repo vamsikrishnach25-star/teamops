@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Task = require('../models/Task');
 const Project = require('../models/Project');
 const User = require('../models/User');
@@ -8,7 +9,12 @@ const User = require('../models/User');
 exports.getTaskSummary = async (req, res) => {
   try {
     const { project } = req.query;
-    const matchStage = project ? { project: new (require('mongoose').Types.ObjectId)(project) } : {};
+
+    if (project && !mongoose.Types.ObjectId.isValid(project)) {
+      return res.status(400).json({ message: 'Invalid project ID' });
+    }
+
+    const matchStage = project ? { project: new mongoose.Types.ObjectId(project) } : {};
 
     const summary = await Task.aggregate([
       { $match: matchStage },

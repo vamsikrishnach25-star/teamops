@@ -56,7 +56,17 @@ export default function Reports() {
   if (loading) {
     return (
       <Layout>
-        <p className="text-text-dim font-display text-sm">LOADING REPORTS...</p>
+        <div className="h-6 w-32 bg-surface animate-pulse mb-2" />
+        <div className="h-4 w-56 bg-surface animate-pulse mb-6" />
+        <div className="grid grid-cols-4 gap-4 mb-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-24 bg-surface border border-border animate-pulse" />
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="h-64 bg-surface border border-border animate-pulse" />
+          <div className="h-64 bg-surface border border-border animate-pulse" />
+        </div>
       </Layout>
     );
   }

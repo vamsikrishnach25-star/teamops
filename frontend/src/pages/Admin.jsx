@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
 import { getUsers, updateUserRole, deleteUser } from '../api/users';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const ROLES = ['admin', 'manager', 'contributor', 'viewer'];
 
@@ -17,6 +18,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const { user: currentUser } = useAuth();
+  const { showToast } = useToast();
 
   const loadUsers = async () => {
     try {
@@ -34,32 +36,38 @@ export default function Admin() {
   }, []);
 
   const handleRoleChange = async (userId, newRole) => {
-    setError('');
     try {
       await updateUserRole(userId, newRole);
       setUsers((prev) =>
         prev.map((u) => (u._id === userId ? { ...u, role: newRole } : u))
       );
+      showToast('Role updated.', 'success');
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not update role.');
+      showToast(err.response?.data?.message || 'Could not update role.', 'error');
     }
   };
 
   const handleDelete = async (userId, name) => {
     if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
-    setError('');
     try {
       await deleteUser(userId);
       setUsers((prev) => prev.filter((u) => u._id !== userId));
+      showToast(`${name} was removed.`, 'success');
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not delete user.');
+      showToast(err.response?.data?.message || 'Could not delete user.', 'error');
     }
   };
 
   if (loading) {
     return (
       <Layout>
-        <p className="text-text-dim font-display text-sm">LOADING USERS...</p>
+        <div className="h-6 w-32 bg-surface animate-pulse mb-2" />
+        <div className="h-4 w-56 bg-surface animate-pulse mb-6" />
+        <div className="border border-border bg-surface p-4 space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-10 bg-bg/40 animate-pulse" />
+          ))}
+        </div>
       </Layout>
     );
   }

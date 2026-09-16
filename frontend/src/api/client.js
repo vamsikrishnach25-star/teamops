@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+// In dev this falls back to localhost:5000. In production, set VITE_API_URL
+// (e.g. on Vercel) to your deployed backend's URL, e.g. https://teamops-api.onrender.com/api
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
 });
 
 // Attach token to every request automatically
